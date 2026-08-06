@@ -258,9 +258,11 @@ CREATE TABLE violations (
     ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT fk_violations_permit
     FOREIGN KEY (permit_id) REFERENCES permits (permit_id)
-    ON UPDATE CASCADE ON DELETE SET NULL,
-  CONSTRAINT chk_violations_respondent
-    CHECK (permit_id IS NOT NULL OR respondent_name IS NOT NULL)
+    ON UPDATE CASCADE ON DELETE SET NULL
+  -- Note: a CHECK(permit_id IS NOT NULL OR respondent_name IS NOT NULL) constraint
+  -- was removed here — MariaDB (error 1901) rejects a CHECK referencing a column
+  -- that also has an ON DELETE SET NULL foreign key action. Enforce this rule at
+  -- the application layer instead.
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE payments (
